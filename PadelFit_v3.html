@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PadelFit">
+<meta name="theme-color" content="#09090f">
+<title>PadelFit</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#09090f;--bg2:#111118;--bg3:#1a1a26;--bg4:#22222f;
+  --accent:#00d4ff;--accent2:#ff6b35;--green:#22c55e;--amber:#f59e0b;--red:#ef4444;--purple:#a78bfa;
+  --text:#f0f0f8;--text2:#8888aa;--text3:#44445a;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --fd:'Barlow Condensed',sans-serif;--fb:'Barlow',sans-serif;
+  --st:env(safe-area-inset-top,20px);--sb:env(safe-area-inset-bottom,20px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--fb)}
+body{display:flex;flex-direction:column}
+.screen{display:none;flex-direction:column;height:100%;overflow:hidden}
+.screen.active{display:flex}
+.sb-pad{height:var(--st);background:var(--bg);flex-shrink:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--bg);border-bottom:0.5px solid var(--border);flex-shrink:0}
+.topbar-title{font-family:var(--fd);font-size:20px;font-weight:800;letter-spacing:.06em}
+.topbar-title span{color:var(--accent)}
+.back-btn{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--accent);background:none;border:none;cursor:pointer;font-family:var(--fb);padding:0}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--sb) + 24px)}
+.scroll::-webkit-scrollbar{display:none}
+
+/* HOME */
+.hero{margin:14px;background:var(--bg3);border:0.5px solid var(--border2);border-radius:16px;padding:18px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--purple),var(--accent2))}
+.hero-label{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:5px}
+.hero-title{font-family:var(--fd);font-size:30px;font-weight:800;letter-spacing:.02em;line-height:1.1;margin-bottom:6px}
+.hero-sub{font-size:12px;color:var(--text2);line-height:1.5}
+.cd-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 14px 14px}
+.cd{background:var(--bg3);border:0.5px solid var(--border);border-radius:12px;padding:10px 8px;text-align:center}
+.cd-v{font-family:var(--fd);font-size:28px;font-weight:800;line-height:1}
+.cd-v.r{color:var(--red)}.cd-v.a{color:var(--amber)}.cd-v.g{color:var(--green)}
+.cd-l{font-size:10px;color:var(--text2);margin-top:3px;line-height:1.3}
+.gbar-wrap{margin:0 14px 16px}
+.gbar-row{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:5px}
+.gbar{height:4px;background:var(--bg4);border-radius:999px;overflow:hidden}
+.gbar-fill{height:4px;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--green));transition:width .4s}
+.sec-head{display:flex;align-items:center;justify-content:space-between;padding:0 14px;margin-bottom:8px}
+.sec-title{font-family:var(--fd);font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text2)}
+.add-btn{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--accent);background:rgba(0,212,255,.1);border:0.5px solid rgba(0,212,255,.3);border-radius:20px;padding:5px 12px;cursor:pointer;font-family:var(--fb)}
+.prog-card{margin:0 14px 10px;background:var(--bg2);border:0.5px solid var(--border2);border-radius:14px;overflow:hidden;cursor:pointer}
+.prog-card:active{opacity:.8}
+.pc-top{display:flex;align-items:center;gap:12px;padding:14px}
+.pc-ico{width:42px;height:42px;border-radius:10px;background:rgba(0,212,255,.1);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.pc-info{flex:1}.pc-name{font-family:var(--fd);font-size:17px;font-weight:700;letter-spacing:.02em;margin-bottom:2px}
+.pc-sub{font-size:11px;color:var(--text2)}.pc-arr{font-size:20px;color:var(--text3)}
+.pc-bar{height:3px;background:var(--bg4)}
+.pc-fill{height:3px;background:linear-gradient(90deg,var(--accent),var(--purple));transition:width .4s}
+.pc-stats{display:flex;justify-content:space-between;padding:7px 14px;font-size:11px;color:var(--text2)}
+.install-tip{margin:16px 14px;padding:12px 14px;background:var(--bg3);border:0.5px solid var(--border);border-radius:12px}
+.install-tip-title{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);margin-bottom:5px}
+.install-tip-text{font-size:12px;color:var(--text2);line-height:1.6}
+
+/* PROGRAM */
+.wpills{display:flex;gap:6px;padding:10px 14px;overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.wpills::-webkit-scrollbar{display:none}
+.wpill{padding:5px 14px;border-radius:999px;border:0.5px solid var(--border2);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;white-space:nowrap;background:var(--bg3);color:var(--text2);font-family:var(--fd);transition:all .15s}
+.wpill.act{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.wpill.done{background:rgba(34,197,94,.15);color:var(--green);border-color:var(--green)}
+.spills{display:flex;gap:8px;padding:0 14px 10px;overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.spills::-webkit-scrollbar{display:none}
+.spill{min-width:85px;padding:9px 10px;border-radius:12px;border:0.5px solid var(--border2);font-size:11px;font-weight:600;cursor:pointer;background:var(--bg3);color:var(--text2);font-family:var(--fb);transition:all .15s;text-align:center}
+.spill.act{border-color:var(--accent);background:rgba(0,212,255,.1);color:var(--accent)}
+.spill.done{border-color:var(--green);background:rgba(34,197,94,.1);color:var(--green)}
+.spill-lbl{font-family:var(--fd);font-size:13px;font-weight:800;letter-spacing:.04em;margin-bottom:1px}
+.spill-sub{font-size:10px;opacity:.8}
+.seance-card{margin:0 14px 10px;background:var(--bg3);border:0.5px solid var(--border2);border-radius:14px;padding:14px;flex-shrink:0}
+.sc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.sc-title{font-family:var(--fd);font-size:17px;font-weight:800;letter-spacing:.02em}
+.sc-dur{font-size:11px;color:var(--accent);font-weight:600;background:rgba(0,212,255,.1);padding:3px 9px;border-radius:20px}
+.sc-goal{font-size:12px;color:var(--text2);line-height:1.5;border-left:2px solid var(--accent2);padding-left:9px;margin-bottom:9px;border-radius:0}
+.sc-tags{display:flex;gap:5px;flex-wrap:wrap}
+.tag{font-size:10px;font-weight:600;padding:2px 7px;border-radius:999px}
+.t-r{background:rgba(239,68,68,.15);color:#f87171}
+.t-b{background:rgba(0,212,255,.12);color:var(--accent)}
+.t-g{background:rgba(34,197,94,.12);color:var(--green)}
+.t-a{background:rgba(245,158,11,.12);color:var(--amber)}
+.t-p{background:rgba(167,139,250,.15);color:var(--purple)}
+.sc-prog-row{display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-top:9px;margin-bottom:4px}
+.sc-bar{height:3px;background:var(--bg4);border-radius:999px;overflow:hidden}
+.sc-fill{height:3px;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:999px;transition:width .3s}
+.bloc-head{display:flex;align-items:center;gap:7px;padding:12px 14px 5px;flex-shrink:0}
+.bloc-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.bloc-title{font-family:var(--fd);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.bloc-dur{font-size:11px;color:var(--text3);margin-left:auto;font-weight:600}
+.bloc-why{margin:0 14px 7px;font-size:12px;color:var(--text2);font-style:italic;line-height:1.5;padding:7px 9px;background:rgba(255,255,255,.02);border-radius:8px;border-left:2px solid var(--accent2)}
+
+/* EXO */
+.exo{margin:0 14px 7px;background:var(--bg2);border:0.5px solid var(--border);border-radius:13px;overflow:hidden;transition:border-color .15s}
+.exo.done{border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.03)}
+.exo-top{display:flex;align-items:center;gap:10px;padding:11px 13px;cursor:pointer}
+.exo-chk{width:21px;height:21px;border-radius:50%;border:1.5px solid var(--text3);display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;transition:all .2s;cursor:pointer;color:transparent}
+.exo-chk.on{background:var(--green);border-color:var(--green);color:#fff}
+.exo-info{flex:1;min-width:0}
+.exo-name{font-family:var(--fd);font-size:14px;font-weight:700;letter-spacing:.02em;line-height:1.2;color:var(--text)}
+.exo.done .exo-name{color:var(--green)}
+.exo-dose{font-size:11px;color:var(--text2);margin-top:2px}
+.exo-arr{font-size:11px;color:var(--text3);transition:transform .2s;flex-shrink:0}
+.exo.open .exo-arr{transform:rotate(180deg)}
+.exo-expand{display:none;border-top:0.5px solid var(--border)}
+.exo.open .exo-expand{display:block}
+
+/* MACHINE BOX */
+.machine-box{margin:10px 13px 6px;background:rgba(0,212,255,.06);border:0.5px solid rgba(0,212,255,.2);border-radius:10px;padding:9px 11px}
+.machine-label{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:5px;display:flex;align-items:center;gap:5px}
+.machine-name{font-family:var(--fd);font-size:15px;font-weight:700;color:var(--text);margin-bottom:3px}
+.machine-look{font-size:12px;color:var(--text2);line-height:1.4}
+
+/* SERIES */
+.series-wrap{padding:10px 13px;border-bottom:0.5px solid var(--border)}
+.series-lbl{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);margin-bottom:7px}
+.series-btns{display:flex;gap:7px;flex-wrap:wrap}
+.s-btn{width:50px;height:50px;border-radius:10px;border:0.5px solid var(--border2);background:var(--bg3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;transition:all .15s;-webkit-user-select:none}
+.s-btn:active{transform:scale(.92)}
+.s-btn.on{background:rgba(34,197,94,.15);border-color:var(--green)}
+.s-ico{width:17px;height:17px;border-radius:50%;border:1.5px solid var(--text3);display:flex;align-items:center;justify-content:center;font-size:9px;color:transparent;transition:all .2s}
+.s-btn.on .s-ico{background:var(--green);border-color:var(--green);color:#fff}
+.s-num{font-family:var(--fd);font-size:10px;font-weight:700;color:var(--text2)}
+.s-btn.on .s-num{color:var(--green)}
+
+/* TIMER */
+.timer-wrap{padding:9px 13px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:10px}
+.timer-disp{font-family:var(--fd);font-size:26px;font-weight:800;letter-spacing:.04em;color:var(--accent);min-width:65px}
+.timer-disp.running{color:var(--amber)}.timer-disp.finished{color:var(--green)}
+.timer-info{flex:1}
+.timer-lbl{font-size:11px;color:var(--text2)}
+.timer-sel{background:transparent;border:none;color:var(--text2);font-size:11px;cursor:pointer;font-family:var(--fb);margin-top:2px;display:block}
+.t-btns{display:flex;gap:5px;margin-left:auto}
+.t-btn{padding:6px 12px;border-radius:7px;font-size:11px;font-weight:700;font-family:var(--fd);letter-spacing:.05em;cursor:pointer;border:none;transition:all .15s}
+.t-btn:active{transform:scale(.95)}
+.t-start{background:var(--accent);color:var(--bg)}
+.t-stop{background:var(--red);color:#fff}
+.t-reset{background:var(--bg4);color:var(--text2)}
+
+/* WHY / HOW */
+.why-box{margin:9px 13px 5px;padding:8px 10px;background:rgba(0,212,255,.05);border-left:2px solid var(--accent);font-size:12px;color:var(--accent);line-height:1.5}
+.why-lbl{font-size:10px;letter-spacing:.1em;text-transform:uppercase;opacity:.7;display:block;margin-bottom:2px}
+.how-list{padding:6px 13px 8px}
+.how-item{display:flex;gap:7px;margin-bottom:4px;align-items:flex-start}
+.how-n{width:17px;height:17px;border-radius:50%;background:var(--bg4);border:0.5px solid var(--border2);font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;color:var(--text2);font-family:var(--fd)}
+.how-txt{font-size:12px;color:var(--text2);line-height:1.5}
+.stop-note{margin:3px 13px 9px;font-size:11px;color:var(--red);border-left:2px solid var(--red);padding-left:7px;line-height:1.4}
+.ep-note{margin:2px 13px 8px;font-size:11px;color:var(--amber);border-left:2px solid var(--amber);padding-left:7px;line-height:1.4}
+
+/* ACTIONS */
+.seance-actions{display:flex;gap:8px;padding:14px;flex-shrink:0}
+.act-btn{flex:1;padding:11px;border-radius:11px;font-size:13px;font-weight:700;font-family:var(--fd);letter-spacing:.06em;cursor:pointer;border:none;text-align:center;transition:all .15s;text-transform:uppercase}
+.act-btn:active{transform:scale(.97)}
+.act-cta{background:var(--accent);color:var(--bg)}
+.act-done{background:rgba(34,197,94,.2);color:var(--green);border:0.5px solid var(--green)}
+.act-reset{background:var(--bg3);color:var(--text2);border:0.5px solid var(--border2);flex:0 0 auto;padding:11px 14px}
+.congrats{margin:0 14px 10px;background:rgba(34,197,94,.1);border:0.5px solid var(--green);border-radius:13px;padding:13px;text-align:center}
+.congrats-title{font-family:var(--fd);font-size:18px;font-weight:800;color:var(--green);margin-bottom:3px}
+.congrats-sub{font-size:12px;color:var(--text2)}
+
+/* ADD PROGRAM */
+.form-group{margin:0 14px 13px}
+.form-label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);margin-bottom:5px;display:block}
+.form-input{width:100%;background:var(--bg3);border:0.5px solid var(--border2);border-radius:10px;padding:10px 13px;font-size:13px;color:var(--text);font-family:var(--fb);outline:none}
+.form-input:focus{border-color:var(--accent)}
+.form-textarea{min-height:80px;resize:vertical}
+.emoji-row{display:flex;gap:7px;flex-wrap:wrap}
+.em-opt{width:38px;height:38px;border-radius:8px;background:var(--bg3);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer;transition:all .15s}
+.em-opt.sel{border-color:var(--accent);background:rgba(0,212,255,.1)}
+.submit-btn{margin:0 14px;width:calc(100% - 28px);padding:13px;border-radius:11px;background:var(--accent);color:var(--bg);font-family:var(--fd);font-size:14px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border:none;cursor:pointer}
+
+/* MODAL */
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;align-items:flex-end}
+.modal-ov.show{display:flex}
+.modal{width:100%;background:var(--bg2);border-radius:20px 20px 0 0;border-top:0.5px solid var(--border2);padding:20px 14px calc(var(--sb) + 20px);max-height:80vh;overflow-y:auto}
+.modal-title{font-family:var(--fd);font-size:20px;font-weight:800;margin-bottom:14px;text-align:center}
+.modal-btn{width:100%;padding:13px;border-radius:11px;font-family:var(--fd);font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:none;cursor:pointer;margin-bottom:8px}
+.m-primary{background:var(--accent);color:var(--bg)}
+.m-cancel{background:var(--bg3);color:var(--text2)}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div class="screen active" id="s-home">
+  <div class="sb-pad"></div>
+  <div class="topbar">
+    <div class="topbar-title"><span>PADEL</span>FIT</div>
+    <div style="cursor:pointer;font-size:18px;padding:4px 8px;background:var(--bg3);border-radius:8px;border:0.5px solid var(--border2)" onclick="nav('s-programs')">📋</div>
+  </div>
+  <div class="scroll">
+    <div class="hero">
+      <div class="hero-label">Objectif tournoi</div>
+      <div class="hero-title">Retour sur<br>le court</div>
+      <div class="hero-sub">On Air Franconville · Genou · Épaule · Padel</div>
+    </div>
+    <div class="cd-row">
+      <div class="cd"><div class="cd-v r" id="h-days">14</div><div class="cd-l">jours avant tournoi</div></div>
+      <div class="cd"><div class="cd-v a" id="h-pct">0%</div><div class="cd-l">accompli</div></div>
+      <div class="cd"><div class="cd-v g" id="h-done">0</div><div class="cd-l">séances faites</div></div>
+    </div>
+    <div class="gbar-wrap">
+      <div class="gbar-row"><span>Progression globale</span><span id="h-prog-lbl">0 / 0</span></div>
+      <div class="gbar"><div class="gbar-fill" id="h-bar" style="width:0%"></div></div>
+    </div>
+    <div class="sec-head">
+      <div class="sec-title">Mes programmes</div>
+      <div class="add-btn" onclick="nav('s-add')">+ Nouveau</div>
+    </div>
+    <div id="home-progs"></div>
+    <div class="install-tip">
+      <div class="install-tip-title">Installer sur iPhone</div>
+      <div class="install-tip-text">Safari → icône <span style="color:var(--accent)">Partager</span> → <span style="color:var(--accent)">Sur l'écran d'accueil</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- PROGRAM -->
+<div class="screen" id="s-program">
+  <div class="sb-pad"></div>
+  <div class="topbar">
+    <button class="back-btn" onclick="nav('s-home')">← Accueil</button>
+    <div id="prog-title" style="font-family:var(--fd);font-size:15px;font-weight:700;letter-spacing:.04em"></div>
+    <div style="width:60px"></div>
+  </div>
+  <div class="wpills" id="wpills"></div>
+  <div class="spills" id="spills"></div>
+  <div class="scroll" id="seance-content"></div>
+</div>
+
+<!-- PROGRAMS LIST -->
+<div class="screen" id="s-programs">
+  <div class="sb-pad"></div>
+  <div class="topbar">
+    <button class="back-btn" onclick="nav('s-home')">← Retour</button>
+    <div style="font-family:var(--fd);font-size:17px;font-weight:800">Mes programmes</div>
+    <div class="add-btn" onclick="nav('s-add')" style="font-size:11px;padding:4px 9px">+ Ajouter</div>
+  </div>
+  <div class="scroll" id="progs-list"></div>
+</div>
+
+<!-- ADD PROGRAM -->
+<div class="screen" id="s-add">
+  <div class="sb-pad"></div>
+  <div class="topbar">
+    <button class="back-btn" onclick="nav('s-programs')">← Retour</button>
+    <div style="font-family:var(--fd);font-size:17px;font-weight:800">Nouveau programme</div>
+    <div style="width:60px"></div>
+  </div>
+  <div class="scroll">
+    <div style="height:14px"></div>
+    <div class="form-group">
+      <label class="form-label">Nom</label>
+      <input class="form-input" id="new-name" placeholder="ex: Full body force" type="text">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Icône</label>
+      <div class="emoji-row" id="emoji-row">
+        <div class="em-opt sel" data-e="💪">💪</div><div class="em-opt" data-e="🔥">🔥</div>
+        <div class="em-opt" data-e="⚡">⚡</div><div class="em-opt" data-e="🏋️">🏋️</div>
+        <div class="em-opt" data-e="🎾">🎾</div><div class="em-opt" data-e="🚀">🚀</div>
+        <div class="em-opt" data-e="🥊">🥊</div><div class="em-opt" data-e="🏃">🏃</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <textarea class="form-input form-textarea" id="new-desc" placeholder="ex: Programme 3 séances/semaine — 8 semaines"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Séances (une par ligne)</label>
+      <textarea class="form-input form-textarea" id="new-seances" placeholder="Séance A — Full body&#10;Séance B — Cardio" style="min-height:100px"></textarea>
+    </div>
+    <button class="submit-btn" onclick="createProg()">Créer le programme</button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-ov" id="modal" onclick="closeModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title" id="modal-title"></div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────
+const PROG = {
+  id:"reedu", name:"Rééducation + Padel", icon:"🎾",
+  desc:"Genou · Épaule · Padel — On Air Franconville",
+  weeks:[
+    { lbl:"S1-S2", title:"Activation & protection",
+      seances:[
+        { lbl:"A", title:"Genou + Coiffe + Dos", dur:60,
+          goal:"Réveiller le quadriceps sans stress articulaire. Activer la coiffe pour protéger l'épaule. Chaque rep ici évite une récidive sur le court.",
+          tags:[{t:"Genou Ph.1",c:"t-r"},{t:"Épaule Ph.1",c:"t-a"},{t:"60 min",c:"t-p"}],
+          blocs:[
+            { title:"Échauffement", dur:"10 min", color:"#666",  why:"",
+              exos:[{ n:"Vélo stationnaire selle haute", dose:"10 min · résistance 1/10", ns:1,
+                machine:"Vélo stationnaire", look:"Machine cardio avec pédalier, guidon et selle réglable. Zone cardio.",
+                why:"Active la circulation dans le genou SANS compression. La selle haute garde le genou quasi-tendu.",
+                how:["Selle haute — genou quasi-tendu en bas de pédale","Résistance minimale — cadence régulière","Respiration nasale — tu chauffes, tu ne t'épuises pas"], stop:"", ep:""}]},
+            { title:"Bloc 1 — Rééducation genou", dur:"20 min", color:"#ef4444",
+              why:"Ces exercices reconstruisent le quadriceps et les stabilisateurs. Sans eux ton genou reste instable sur le court.",
+              exos:[
+                { n:"Leg extension guidée (0–60°)", dose:"3 × 15 rép", ns:3,
+                  machine:"Leg extension", look:"Chaise avec coussin rembourré sur les chevilles, levier de charge sur le côté. Zone musculation guidée.",
+                  why:"Renforce le quadriceps en évitant la compression méniscale. L'amplitude 0-60° est ta zone sûre.",
+                  how:["Assieds-toi, dos contre le dossier, chevilles glissées sous le coussin rembourré","Règle la butée à 60° max (vis ou goupille sur le côté de la machine)","Montée 2s — maintien 1s — descente 3s lente","Ne jamais forcer la pleine extension"],
+                  stop:"Douleur genou > 3/10 — réduire l'amplitude", ep:""},
+                { n:"Isométrique quadriceps", dose:"3 × 15 × 5 sec", ns:3,
+                  machine:"Banc plat ou sol avec coussin", look:"Banc horizontal dans la zone musculation libre, ou tapis au sol.",
+                  why:"Muscle le plus important pour stabiliser le genou. Zéro stress articulaire.",
+                  how:["Assis ou allongé sur un banc, coussin roulé sous le creux du genou","Appuyer le genou contre le coussin — sentir la cuisse se durcir","Maintenir 5 sec en respirant normalement — relâcher 3 sec"],
+                  stop:"Douleur > 2/10 — doit être indolore", ep:""},
+                { n:"Abducteur machine", dose:"3 × 15 rép", ns:3,
+                  machine:"Machine abducteur", look:"Siège avec deux coussinets contre les cuisses extérieures. On écarte les jambes contre la résistance. Zone musculation guidée.",
+                  why:"Stabilisateurs latéraux du genou — sans eux le genou s'effondre vers l'intérieur à chaque déplacement padel.",
+                  how:["Assieds-toi, règle le siège pour que les coussinets touchent tes cuisses extérieures","Dos plat contre le dossier","Écarter les jambes lentement jusqu'à la limite du confort","Maintenir 1s — revenir lentement 3s"],
+                  stop:"Douleur dans le genou lors de l'abduction", ep:""},
+                { n:"Équilibre monopodal", dose:"3 × 20 sec / pied", ns:3,
+                  machine:"Sol libre près d'un poteau ou d'un mur", look:"Pas de machine — trouve un poteau ou un mur dans la salle pour te sécuriser.",
+                  why:"La proprioception est CE QUI ÉVITE LA RÉCIDIVE. Le genou apprend à se stabiliser seul.",
+                  how:["Main à 5 cm d'un poteau — sécurité, pas appui","Lever le pied droit — tenir sur la jambe gauche","Genou gauche légèrement fléchi — jamais verrouillé","Regarder un point fixe devant toi"],
+                  stop:"Sensation de dérobement — reprendre l'appui immédiatement", ep:""}]},
+            { title:"Bloc 2 — Coiffe de l'épaule", dur:"15 min", color:"#f59e0b",
+              why:"La coiffe centre la tête humérale. Si elle est faible, chaque smash comprime ta bourse. C'est ton assurance anti-récidive.",
+              exos:[
+                { n:"Rotation externe coiffe", dose:"3 × 15 rép", ns:3,
+                  machine:"Câble multifonction (poulie réglable)", look:"Grande machine avec câble et poulies réglables en hauteur. Souvent au centre ou contre un mur. Règle la poulie à hauteur de coude.",
+                  why:"Sous-épineux + petit rond — les muscles qui empêchent la compression lors du smash.",
+                  how:["Règle la poulie à hauteur du coude — fixe une poignée simple","Coude COLLÉ au flanc — avant-bras à 90°","Tourner l'avant-bras vers l'extérieur lentement 4s — revenir 3s","Ne jamais décoller le coude du flanc"],
+                  stop:"Douleur > 2/10 épaule droite", ep:"BRAS SOUS 60° — coude au flanc OBLIGATOIRE"},
+                { n:"Rotation interne coiffe", dose:"3 × 15 rép", ns:3,
+                  machine:"Câble multifonction (poulie réglable)", look:"Même machine que la rotation externe — change juste le côté.",
+                  why:"Équilibre musculaire de la coiffe = épaule stable lors de toutes les frappes.",
+                  how:["Même machine — coude au flanc","Partir bras ouvert à 90° vers l'extérieur","Ramener la main vers le ventre lentement 3s","Revenir lentement — amplitude contrôlée"],
+                  stop:"Douleur face antérieure épaule droite", ep:"Coude au flanc — bras jamais levé"},
+                { n:"Face pull bas (poulie nombril)", dose:"3 × 15 rép", ns:3,
+                  machine:"Câble multifonction (poulie réglable)", look:"Même machine — règle la poulie à hauteur du nombril. Fixe une corde double (poignée en forme de corde).",
+                  why:"Rétracteurs d'omoplate = posture du joueur. Prévient l'épaule en antépulsion.",
+                  how:["Règle la poulie à hauteur du nombril","Fixe la corde double à l'extrémité du câble","Recule de 2 pas — tirer la corde vers le visage, coudes à 70° MAX","Pincer les omoplates fort 1s — relâcher 3s"],
+                  stop:"Douleur face supérieure épaule droite", ep:"COUDES À 70° MAX — ne pas monter"}]},
+            { title:"Bloc 3 — Dos + Gainage", dur:"10 min", color:"#185fa5",
+              why:"Le dos est le moteur de tous les coups au padel. Un dos fort = plus de puissance, moins de fatigue.",
+              exos:[
+                { n:"Rowing barre guidée", dose:"4 × 12 rép", ns:4,
+                  machine:"Smith Machine ou T-bar row", look:"Smith Machine = barre fixée sur des rails verticaux, ne bouge que de haut en bas. T-bar = barre en T fixée au sol avec poignées. Zone musculation guidée.",
+                  why:"Puissance du revers et de la volée basse.",
+                  how:["Sur Smith Machine : règle la barre à hauteur des hanches, buste penché à 45°","Ou T-bar row : barre en T au sol, buste penché, poignées en V","Dos plat — abdos engagés — tirer vers le nombril","Coudes rasent les flancs — pincer omoplates 1s — redescendre 3s"],
+                  stop:"Douleur épaule droite lors du tirage", ep:"Coudes vers les hanches — pas perpendiculaires au corps"},
+                { n:"Gainage planche frontale", dose:"3 × 25 sec", ns:3,
+                  machine:"Tapis de sol", look:"Tapis dans la zone stretching ou functional training.",
+                  why:"Le gainage est la fondation. Sans gainage ton énergie se perd dans le tronc au lieu d'aller dans la frappe.",
+                  how:["Avant-bras au sol — coudes sous les épaules","Corps aligné tête-hanches-talons","Serrer les fesses — rentrer le nombril","Respirer normalement — ne pas bloquer"],
+                  stop:"Douleur lombaire — vérifier l'alignement", ep:""}]}
+          ]},
+        { lbl:"B", title:"Cardio + Proprioception + Bras", dur:60,
+          goal:"Maintenir le cardio de joueur pendant la rééducation. Chaque minute de cardio aujourd'hui compte en fin de match.",
+          tags:[{t:"Cardio padel",c:"t-b"},{t:"Genou Ph.1",c:"t-r"},{t:"60 min",c:"t-p"}],
+          blocs:[
+            { title:"Échauffement", dur:"8 min", color:"#666", why:"",
+              exos:[{ n:"Vélo stationnaire", dose:"8 min · résistance 2/10", ns:1,
+                machine:"Vélo stationnaire", look:"Machine cardio avec pédalier et guidon. Zone cardio.",
+                why:"", how:["Selle haute","Résistance légère","Respiration régulière"], stop:"", ep:""}]},
+            { title:"Bloc 1 — Cardio padel", dur:"20 min", color:"#185fa5",
+              why:"Le padel = efforts courts et intenses alternés. Ce HIIT programme ton coeur à récupérer vite entre les points.",
+              exos:[
+                { n:"Vélo HIIT (10 rounds)", dose:"10 × 30s fort / 30s récup", ns:1,
+                  machine:"Vélo stationnaire", look:"Même vélo que l'échauffement — reste dessus.",
+                  why:"Cardio spécifique padel — ton rythme cardiaque apprend à redescendre vite entre les points.",
+                  how:["Résistance 6/10 pendant 30s — pousser fort","Résistance 2/10 pendant 30s — souffler vraiment","10 rounds = 10 minutes","Si douleur genou → passer en mode continu"],
+                  stop:"Douleur genou pendant le sprint", ep:""},
+                { n:"Rameur", dose:"3 × 3 min", ns:3,
+                  machine:"Rameur (Concept2 ou similaire)", look:"Machine cardio longue avec siège coulissant, rame et câble. Zone cardio — souvent le long d'un mur.",
+                  why:"Cardio global + dos + épaules. Jamais l'épaule au-dessus de 90°.",
+                  how:["Pieds dans les cales, sangle sur le milieu du pied","Mouvement : jambes poussent d'abord → buste penche arrière → bras tirent","Retour : bras d'abord → buste → jambes plient","Résistance modérée — rythme régulier"],
+                  stop:"", ep:"Mouvement horizontal — sécurisé pour la bursite"}]},
+            { title:"Bloc 2 — Rééducation genou", dur:"12 min", color:"#ef4444", why:"",
+              exos:[
+                { n:"Leg extension (maintien)", dose:"2 × 15 rép", ns:2,
+                  machine:"Leg extension", look:"Même machine que la séance A — chaise avec coussin sur les chevilles.",
+                  why:"", how:["Amplitude 0-60°","Même réglage que séance A","Qualité du mouvement"], stop:"Douleur > 3/10", ep:""},
+                { n:"Mollets assis machine", dose:"4 × 20 rép", ns:4,
+                  machine:"Machine mollets assis", look:"Siège avec coussin rembourré qui repose sur les genoux, plateforme sous les pieds pour monter sur la pointe. Zone musculation guidée.",
+                  why:"Les mollets absorbent chaque réception sur le court. Un joueur avec mollets faibles se blesse aux genoux.",
+                  how:["Assieds-toi, positionne le coussin sur le bas des cuisses (pas sur les rotules)","Pointes de pieds sur le bord de la plateforme — talons dans le vide","Montée sur la pointe 2s — maintien 1s — descente lente 3s talons en bas"],
+                  stop:"Douleur derrière le genou", ep:""}]},
+            { title:"Bloc 3 — Bras + Tirage", dur:"15 min", color:"#185fa5",
+              why:"Force des bras = raquette stable lors des vollées rapides. Un bras fort tient la raquette précisément même fatigué.",
+              exos:[
+                { n:"Tirage vertical prise neutre", dose:"4 × 12 rép", ns:4,
+                  machine:"Poulie haute (lat pulldown)", look:"Siège avec coussin sur les cuisses, câble et barre en hauteur. Zone musculation guidée. Cherche les poignées en V pour une prise neutre.",
+                  why:"Dos large + biceps — puissance de tous les coups tirés.",
+                  how:["Fixe les poignées en V (paumes face à face) à la barre","Assieds-toi, bloque les cuisses sous le coussin","Tirer vers le menton UNIQUEMENT — coudes vers les hanches","Revenir lentement bras presque tendus — ne jamais lâcher brusquement"],
+                  stop:"", ep:"Bras jamais en extension complète au-dessus de la tête"},
+                { n:"Curl biceps + kickback triceps", dose:"3 × 12 rép chaque", ns:3,
+                  machine:"Haltères au rack", look:"Rack d'haltères — rangée de poids de différentes tailles. Zone musculation libre.",
+                  why:"Bras complet — maintien de la raquette en fin de match.",
+                  how:["Prends des haltères légers au rack (5-10 kg selon niveau)","Curl : coude au flanc — paume vers le haut — montée 2s — ne pas balancer le buste","Enchaîner en kickback : coude levé à 90° — étendre l'avant-bras vers l'arrière","Bras droit : coude ne dépasse pas 90° lors du kickback"],
+                  stop:"", ep:"Kickback bras droit : coude à 90° max — ne pas lever l'épaule"},
+                { n:"Gainage planche frontale + latérale", dose:"3 × 25 sec chaque", ns:3,
+                  machine:"Tapis de sol", look:"Tapis dans la zone stretching.",
+                  why:"", how:["Planche frontale 25s","Latérale droite 25s","Latérale gauche 25s"],
+                  stop:"", ep:""}]}
+          ]},
+        { lbl:"C", title:"Upper body + Gainage padel", dur:55,
+          goal:"Haut du corps complet avec focus sur les gestes padel. Dos, bras, gainage rotatif — tout ce qui génère de la puissance dans une frappe.",
+          tags:[{t:"Épaule Ph.1",c:"t-a"},{t:"Upper body",c:"t-b"},{t:"55 min",c:"t-p"}],
+          blocs:[
+            { title:"Échauffement", dur:"8 min", color:"#666", why:"",
+              exos:[{ n:"Vélo + rotations épaules", dose:"8 min + 15 cercles", ns:1,
+                machine:"Vélo stationnaire", look:"Zone cardio.",
+                why:"", how:["Vélo 8 min","15 rotations épaules avant","15 rotations épaules arrière"], stop:"", ep:""}]},
+            { title:"Bloc 1 — Dos complet", dur:"20 min", color:"#185fa5",
+              why:"Le dos est LE muscle du padel. Revers, smash, vollée — tout part du dos.",
+              exos:[
+                { n:"Rowing unilatéral haltère", dose:"4 × 12 rép / côté", ns:4,
+                  machine:"Banc plat + haltères", look:"Banc horizontal dans la zone musculation libre + rack d'haltères à côté.",
+                  why:"Puissance du revers. Les meilleurs joueurs ont un dos très développé.",
+                  how:["Un genou sur le banc, haltère dans la main — dos plat","Tirer l'haltère vers la hanche (pas l'épaule) — coude rase le flanc","Pincer l'omoplate fort 1s en haut — redescendre lentement"],
+                  stop:"", ep:"Bras droit : tirer vers la hanche — coude ne monte pas haut"},
+                { n:"Tirage horizontal poulie basse", dose:"4 × 12 rép", ns:4,
+                  machine:"Poulie basse (low row)", look:"Câble en bas avec siège et repose-pieds. Souvent face à la poulie haute dans la même machine. Prends la poignée en V.",
+                  why:"Stabilité des omoplates — fondation de toutes les frappes padel.",
+                  how:["Assieds-toi face à la poulie, pieds sur les repose-pieds","Prends la poignée en V (triangle) pour prise neutre","Dos droit — tirer vers le nombril — coudes serrés contre le corps","Pincer les deux omoplates 1s — relâcher lentement 3s"],
+                  stop:"", ep:"Mouvement horizontal sécurisé"},
+                { n:"Face pull hauteur yeux", dose:"3 × 15 rép", ns:3,
+                  machine:"Câble multifonction (poulie réglable)", look:"Règle la poulie à hauteur des yeux — fixe la corde double.",
+                  why:"", how:["Poulie à hauteur des yeux — corde double","Coudes à 90° MAX — tester progressivement","Pincer omoplates fort"],
+                  stop:"Douleur épaule droite > 2/10", ep:"70° à 90° — s'arrêter au seuil douloureux"}]},
+            { title:"Bloc 2 — Pectoraux + Épaules", dur:"15 min", color:"#185fa5",
+              why:"Les pectoraux finalisent le geste de frappe. Sans pectoraux, un smash manque de punch.",
+              exos:[
+                { n:"Développé couché haltères", dose:"4 × 10 rép", ns:4,
+                  machine:"Banc plat + haltères", look:"Banc horizontal dans la zone musculation libre. Prends les haltères au rack avant de t'allonger.",
+                  why:"Force des pectoraux = punch des frappes.",
+                  how:["Allongé sur le banc, haltères à hauteur des pectoraux, paumes vers les pieds","Coudes à 45° du corps — ni collés ni perpendiculaires","Pousser vers le haut, bras presque tendus","Redescendre 3s — coudes ne passent pas sous le niveau du banc"],
+                  stop:"Douleur face antérieure épaule droite en descente", ep:"Coudes à 45° — règle absolue"},
+                { n:"Élévation frontale partielle (0–60°)", dose:"3 × 12 rép", ns:3,
+                  machine:"Haltère léger (2–3 kg)", look:"Rack d'haltères — prends le plus léger disponible.",
+                  why:"Deltoïde antérieur — le muscle qui propulse le bras lors d'un smash.",
+                  how:["Haltère 2-3 kg dans la main droite","Lever lentement jusqu'à 60° UNIQUEMENT — pas plus","Maintenir 2s — redescendre 3s"],
+                  stop:"Douleur avant 60° → arrêter", ep:"60° MAXIMUM — règle absolue Phase 1"}]},
+            { title:"Bloc 3 — Gainage rotatif padel", dur:"10 min", color:"#1e6b10",
+              why:"Le gainage rotatif est LE travail différenciant pour le padel. Ton tronc doit résister à la torsion pour que la puissance aille dans la balle.",
+              exos:[
+                { n:"Pallof press", dose:"3 × 12 rép / côté", ns:3,
+                  machine:"Câble multifonction (poulie réglable)", look:"Même machine que le face pull — règle la poulie à hauteur du nombril. Mets-toi sur le côté de la machine.",
+                  why:"Reproduit exactement la résistance du tronc lors d'une frappe croisée.",
+                  how:["Règle la poulie à hauteur du nombril — mets-toi de côté","Tiens la poignée à deux mains contre le sternum","Pousse devant toi bras tendus — le buste NE PIVOTE PAS","Revenir lentement — répéter de l'autre côté"],
+                  stop:"Douleur lombaire", ep:""},
+                { n:"Superman alterné", dose:"3 × 12 rép", ns:3,
+                  machine:"Tapis de sol", look:"Tapis dans la zone stretching.",
+                  why:"Chaîne postérieure — te garde droit en fin de match.",
+                  how:["À plat ventre sur le tapis, bras tendus devant","Lever bras droit + jambe gauche simultanément","Maintenir 2s — relâcher — alterner"],
+                  stop:"", ep:""}]}
+          ]}
+      ]},
+    { lbl:"S3-S4", title:"Stabilisation & charge",
+      seances:[
+        { lbl:"A", title:"Force membres inf. + Épaule Phase 2", dur:70,
+          goal:"Introduction de la mise en charge au genou. Chaque squat guidé te rapproche des appuis de padel.",
+          tags:[{t:"Genou Ph.2",c:"t-a"},{t:"Épaule Ph.2",c:"t-b"},{t:"70 min",c:"t-p"}],
+          blocs:[
+            { title:"Échauffement", dur:"10 min", color:"#666", why:"",
+              exos:[{ n:"Vélo 10 min + activation genou", dose:"10 min · résistance 3/10", ns:1,
+                machine:"Vélo stationnaire", look:"Zone cardio.",
+                why:"", how:["Vélo 10 min","Demi-squat à vide 10 rép","Pont fessier 15 rép"], stop:"", ep:""}]},
+            { title:"Bloc 1 — Force genou en charge", dur:"25 min", color:"#ef4444",
+              why:"La mise en charge progressive remodèle le tissu méniscal. Sans ça ton genou reste fragile sur les changements d'appui rapides.",
+              exos:[
+                { n:"Leg press guidé (30–80°)", dose:"4 × 12 rép", ns:4,
+                  machine:"Leg press", look:"Grand siège incliné avec plateforme devant les pieds. Zone musculation guidée. Déverrouille les sécurités (leviers sur les côtés) avant de commencer.",
+                  why:"Reproduit la position basse du padel — préparation attaque, volée basse.",
+                  how:["Assieds-toi, pieds à plat sur la plateforme, largeur des hanches","Déverrouille les sécurités sur les côtés","Descendre lentement 3s jusqu'à 80°","Pousser — ne pas verrouiller les genoux en haut"],
+                  stop:"Douleur genou > 3/10 en bas du mouvement", ep:""},
+                { n:"Squat guidé Smith (30–40°)", dose:"3 × 12 rép", ns:3,
+                  machine:"Smith Machine", look:"Barre fixée sur des rails verticaux, ne bouge que de haut en bas. Tourner la barre pour déverrouiller (quart de tour vers toi). Zone musculation guidée.",
+                  why:"Quadriceps + fessiers + ischio — les 3 muscles qui stabilisent le genou sur le court.",
+                  how:["Positionne-toi sous la barre — pieds légèrement devant, largeur des hanches","Tourner la barre pour déverrouiller (quart de tour vers toi)","Descendre à 30-40° — genoux dans l'axe des pieds","Remontée 2s — tourner pour reverrouiller à la fin"],
+                  stop:"Genou qui part en dedans (valgus) → arrêter", ep:""},
+                { n:"Fentes statiques poids corps", dose:"3 × 10 rép / jambe", ns:3,
+                  machine:"Sol libre", look:"Espace libre dans la salle — pas de machine nécessaire.",
+                  why:"Reproduit le geste de fente padel — se baisser pour une volée basse.",
+                  how:["Grand pas en avant — genou avant à 90°","Genou avant ne dépasse pas la pointe du pied","Buste droit — regard devant — genou G : amplitude réduite si douleur"],
+                  stop:"Douleur genou G → raccourcir le pas", ep:""},
+                { n:"Équilibre monopodal coussin", dose:"3 × 25 sec / pied", ns:3,
+                  machine:"Coussin proprioceptif (si disponible)", look:"Coussin gonflable souvent dans la zone functional training. Sinon utilise sol ferme yeux mi-fermés.",
+                  why:"Proprioception avancée — simule les micro-déséquilibres d'un sol de court.",
+                  how:["Coussin sous le pied — ou sol ferme yeux mi-fermés","Genou légèrement fléchi — ne jamais verrouiller","Regarder un point fixe devant toi"],
+                  stop:"Instabilité excessive → revenir au sol ferme", ep:""}]},
+            { title:"Bloc 2 — Épaule Phase 2", dur:"15 min", color:"#f59e0b",
+              why:"On monte en charge sur la coiffe. Renforcer les muscles qui centrent la tête humérale pour frapper fort sans comprimer la bourse.",
+              exos:[
+                { n:"Rotation ext/int coiffe (charge +)", dose:"3 × 15 rép chaque", ns:3,
+                  machine:"Câble multifonction (poulie réglable)", look:"Même machine que Phase 1 — élastique légèrement plus fort.",
+                  why:"Progression Phase 1 — charge +20%. La coiffe doit être forte pour les smash à venir.",
+                  how:["Même technique — coude au flanc","Élastique de résistance légèrement plus forte","Qualité du mouvement avant tout"],
+                  stop:"Douleur > 2/10 → revenir à la résistance Phase 1", ep:"Coude au flanc TOUJOURS"},
+                { n:"Face pull hauteur yeux", dose:"3 × 15 rép", ns:3,
+                  machine:"Câble multifonction", look:"Règle la poulie à hauteur des yeux — corde double.",
+                  why:"", how:["Poulie à hauteur des yeux","Coudes 80-90° MAX","Pincer omoplates fort"],
+                  stop:"Douleur épaule droite > 2/10", ep:"Tester 70° à 90° progressivement"}]},
+            { title:"Bloc 3 — Dos + Gainage", dur:"15 min", color:"#185fa5", why:"",
+              exos:[
+                { n:"Tirage vertical + rowing super-set", dose:"3 × 12 rép chaque", ns:3,
+                  machine:"Poulie haute + Poulie basse", look:"Poulie haute (lat pulldown) pour le tirage vertical. Poulie basse pour le rowing. Souvent sur la même machine.",
+                  why:"Super-set dos complet. Chaque rep construit la puissance de tes frappes.",
+                  how:["Tirage vertical prise neutre : descendre jusqu'au menton","Enchaîner directement avec rowing horizontal poulie basse","Pause 90s entre rounds"],
+                  stop:"", ep:"Tirage : bras ne vont pas en extension au-dessus"},
+                { n:"Planche 3D", dose:"3 × 30s front + 25s latéraux", ns:3,
+                  machine:"Tapis de sol", look:"Zone stretching.",
+                  why:"Gainage multi-axes — le padel sollicite le tronc dans les 3 plans.",
+                  how:["30s planche frontale","25s planche latérale droite","25s planche latérale gauche — enchaîné"],
+                  stop:"Douleur lombaire", ep:""}]}
+          ]},
+        { lbl:"B", title:"Cardio fractionné + Agilité", dur:65,
+          goal:"Développer le cardio spécifique padel et la proprioception avancée. Ce travail invisible te permettra de tenir les 3ème sets.",
+          tags:[{t:"Cardio padel",c:"t-b"},{t:"Genou Ph.2",c:"t-a"},{t:"65 min",c:"t-p"}],
+          blocs:[
+            { title:"Échauffement", dur:"12 min", color:"#666", why:"",
+              exos:[{ n:"Vélo + montées de marche", dose:"8 min + 2 × 12 montées", ns:1,
+                machine:"Vélo stationnaire + step ou escaliers", look:"Vélo zone cardio. Pour les montées : utilise le step de la salle ou les escaliers d'accès.",
+                why:"", how:["Vélo 8 min résistance 3/10","Montées : step 15 cm, pied G en premier","S3 : avec rampe — S4 : sans rampe"], stop:"", ep:""}]},
+            { title:"Bloc 1 — HIIT padel", dur:"18 min", color:"#185fa5",
+              why:"Le padel = accélérations cardiaques répétées. Ce HIIT programme ton coeur à récupérer entre les points.",
+              exos:[
+                { n:"Vélo HIIT (12 rounds)", dose:"12 × 30s sprint / 30s récup", ns:1,
+                  machine:"Vélo stationnaire", look:"Zone cardio.",
+                  why:"Ton coeur récupère de plus en plus vite entre les points.",
+                  how:["Sprint 30s : résistance 7/10","Récup 30s : résistance 2/10","12 rounds = 12 minutes"],
+                  stop:"Douleur genou pendant le sprint", ep:""},
+                { n:"Déplacements latéraux shuffle", dose:"4 × 15 mètres", ns:4,
+                  machine:"Sol libre (couloir ou espace ouvert)", look:"Cherche un espace dégagé dans la salle ou le couloir d'entrée.",
+                  why:"Reproduction exacte du jeu de jambes padel.",
+                  how:["Pieds parallèles — genou G légèrement fléchi","Déplacement latéral rapide 15m aller-retour","Genoux ne se croisent jamais"],
+                  stop:"Douleur genou G lors des changements de direction", ep:""}]},
+            { title:"Bloc 2 — Rééducation genou", dur:"15 min", color:"#ef4444", why:"",
+              exos:[
+                { n:"Step-up latéral", dose:"3 × 10 rép / côté", ns:3,
+                  machine:"Step ou marche", look:"Step de la salle (plateforme réglable) ou une marche d'escalier. Zone functional training.",
+                  why:"Reproduit l'enjambée latérale sur le court.",
+                  how:["Step 15 cm de hauteur","Montée latérale — poser tout le pied sur le step","Contrôler la descente — ne pas sauter"],
+                  stop:"Douleur genou G en descendant", ep:""},
+                { n:"Hip thrust fessiers", dose:"4 × 12 rép", ns:4,
+                  machine:"Machine hip thrust ou banc + barre", look:"Machine dédiée avec coussin rembourré pour les hanches. Sinon : banc plat + barre avec protection mousse. Zone musculation guidée.",
+                  why:"Fessiers forts = genou stable. Les fessiers protègent le genou indirectement.",
+                  how:["Machine dédiée : positionne le coussin sur les hanches, pieds à plat","Ou banc + barre : haut du dos sur le banc, barre sur les hanches avec mousse de protection","Pousser les hanches vers le haut — aligner genoux-hanches-épaules","Serrer les fesses 2s en haut — redescendre lentement"],
+                  stop:"", ep:""},
+                { n:"Mollets unilatéraux côté D", dose:"3 × 15 rép", ns:3,
+                  machine:"Machine mollets debout ou step", look:"Machine mollets debout = tu te tiens à une barre et tu montes sur la pointe du pied. Ou utilise le bord d'un step.",
+                  why:"", how:["Pied droit uniquement","Amplitude complète — talon en bas","Brûlure normale"],
+                  stop:"", ep:""}]},
+            { title:"Bloc 3 — Coiffe + Gainage", dur:"15 min", color:"#f59e0b", why:"",
+              exos:[
+                { n:"Rotation coiffe + face pull (circuit)", dose:"3 rounds", ns:3,
+                  machine:"Câble multifonction", look:"Même machine que Phase 1.",
+                  why:"", how:["15 × rotation externe D","Enchaîner 15 × face pull","Pause 60s — recommencer"],
+                  stop:"Douleur épaule D > 2/10", ep:""},
+                { n:"Dead bug", dose:"3 × 10 rép", ns:3,
+                  machine:"Tapis de sol", look:"Zone stretching.",
+                  why:"Gainage stabilisateur du rachis — les joueurs de padel qui le négligent deviennent fragiles du dos.",
+                  how:["Allongé sur le dos — bras vers le plafond — genoux à 90°","Descendre bras D + jambe G simultanément — DOS COLLÉ au sol","Revenir — alterner les côtés"],
+                  stop:"Dos qui se creuse → réduire l'amplitude", ep:""}]}
+          ]},
+        { lbl:"C", title:"Full upper body + Gestes padel", dur:65,
+          goal:"Upper body complet avec simulation des gestes padel. Lancers, rotations — ton corps apprend les patterns moteurs du padel.",
+          tags:[{t:"Upper body",c:"t-b"},{t:"Gestes padel",c:"t-g"},{t:"65 min",c:"t-p"}],
+          blocs:[
+            { title:"Échauffement", dur:"10 min", color:"#666", why:"",
+              exos:[{ n:"Vélo + dynamic warm-up", dose:"8 min + activation épaule", ns:1,
+                machine:"Vélo stationnaire", look:"Zone cardio.",
+                why:"", how:["Vélo 8 min","Rotation coiffe 10 rép chaque","Cercles épaules 15 rép avant + arrière"], stop:"", ep:""}]},
+            { title:"Bloc 1 — Dos + Pectoraux", dur:"20 min", color:"#185fa5",
+              why:"Dos + pectoraux = la paire qui génère la puissance de frappe. Le dos tire, les pectoraux ferment — base d'un coup droit.",
+              exos:[
+                { n:"Développé couché haltères (charge +)", dose:"4 × 10 rép", ns:4,
+                  machine:"Banc plat + haltères", look:"Banc horizontal + rack d'haltères. Zone musculation libre.",
+                  why:"Pectoraux plus forts = plus de punch. Charge +10-15% vs S1-S2.",
+                  how:["Coudes à 45° — règle toujours active","Pousser fort — contrôler la descente en 3s"],
+                  stop:"Douleur face ant. épaule D", ep:"Coudes à 45°"},
+                { n:"Rowing unilatéral (charge +)", dose:"4 × 12 rép / côté", ns:4,
+                  machine:"Banc plat + haltères", look:"Même zone que le développé couché.",
+                  why:"", how:["Charge +10-15% vs S1-S2","Technique identique — coude vers la hanche","Focus rétraction max omoplate"],
+                  stop:"", ep:""},
+                { n:"Rotation avec médecine ball (smash)", dose:"3 × 15 rép / côté", ns:3,
+                  machine:"Médecine ball + mur", look:"Ballon lesté (2-3 kg) dans la zone functional training. Lance contre un mur solide ou tiens le ballon.",
+                  why:"Geste de smash padel. Le corps mémorise le pattern moteur de la frappe.",
+                  how:["Balle 3 kg — debout, côté à la cible","Rotation du buste — lancer la balle contre le mur","Bras D : amplitude selon seuil douloureux"],
+                  stop:"Douleur épaule D — réduire amplitude", ep:"Amplitude bras D selon seuil douloureux"}]},
+            { title:"Bloc 2 — Épaule + Bras", dur:"15 min", color:"#f59e0b", why:"",
+              exos:[
+                { n:"Développé militaire partiel (si kiné OK)", dose:"3 × 10 rép — 90° max", ns:3,
+                  machine:"Haltères (4–6 kg)", look:"Rack d'haltères — prends les plus légers. Assieds-toi sur un banc ou debout.",
+                  why:"Premier test au-dessus de 90°. UNIQUEMENT si l'arc douloureux a disparu.",
+                  how:["Haltères 4-6 kg — assis ou debout","Monter jusqu'à 90° UNIQUEMENT la 1ère fois","Si aucune douleur → progresser de 10° la semaine suivante"],
+                  stop:"TOUTE douleur D → rester en version basse", ep:"TEST PROGRESSIF — 90° d'abord"},
+                { n:"Curl biceps lent", dose:"4 × 10 rép", ns:4,
+                  machine:"Haltères", look:"Rack d'haltères — zone musculation libre.",
+                  why:"Avant-bras solide = raquette tenue fermement lors des vollées.",
+                  how:["Tempo 3s montée — 3s descente","Coude fixe au flanc — pas de balancement"],
+                  stop:"", ep:""}]},
+            { title:"Bloc 3 — Gainage rotatif padel", dur:"15 min", color:"#1e6b10",
+              why:"Gainage rotatif = le travail différenciant. Les meilleurs joueurs peuvent frapper fort parce que leur tronc ne plie pas.",
+              exos:[
+                { n:"Pallof press lourd", dose:"3 × 12 rép / côté", ns:3,
+                  machine:"Câble multifonction", look:"Même machine — poulie à hauteur nombril — mets-toi de côté.",
+                  why:"Résistance à la rotation augmentée.",
+                  how:["Résistance plus forte que S1-S2","Maintenir stabilité du buste pendant la poussée","Gainage 100% actif"],
+                  stop:"", ep:""},
+                { n:"Bear crawl 10m", dose:"3 × 10 mètres", ns:3,
+                  machine:"Sol libre", look:"Espace dégagé dans la salle ou couloir.",
+                  why:"Proprioception + gainage + coordination — qualités uniques du padel.",
+                  how:["À 4 pattes — genoux 5 cm du sol","Avancer en croisant bras/jambe opposés","Dos PLAT — lent et contrôlé"],
+                  stop:"", ep:""}]}
+          ]}
+      ]},
+    { lbl:"S5", title:"Renforcement & retour au court",
+      seances:[
+        { lbl:"A", title:"Force totale + Première course", dur:75,
+          goal:"La semaine décisive. Squats complets, première reprise de course si kiné valide. Chaque exercice est une répétition de ce que ton corps fera sur le court.",
+          tags:[{t:"Genou Ph.3",c:"t-g"},{t:"1ère course",c:"t-a"},{t:"75 min",c:"t-p"}],
+          blocs:[
+            { title:"Échauffement complet", dur:"12 min", color:"#666", why:"",
+              exos:[{ n:"Vélo + dynamic warm-up + squat à vide", dose:"8 min + activation", ns:1,
+                machine:"Vélo stationnaire", look:"Zone cardio.",
+                why:"", how:["Vélo 8 min résistance 4/10","High knees 2 × 20m","Squat à vide 15 rép","Fentes statiques 5 rép chaque"], stop:"", ep:""}]},
+            { title:"Bloc 1 — Force genou Phase 3", dur:"25 min", color:"#22c55e",
+              why:"Les amplitudes sont complètes maintenant. Ton genou se rapproche des conditions de jeu réelles. Chaque squat reproduit la position que tu prendras pour smashter.",
+              exos:[
+                { n:"Squat libre barre (60–70°)", dose:"4 × 10 rép", ns:4,
+                  machine:"Cage à squat (rack)", look:"Cadre métallique avec barres de sécurité réglables et barre posée sur des taquets. Zone musculation libre — souvent au fond de la salle. RÈGLE LES TAQUETS DE SÉCURITÉ avant de commencer.",
+                  why:"Quadriceps + fessiers + ischio en amplitude complète. La barre reproduit les contraintes du padel.",
+                  how:["Règle les taquets de sécurité à hauteur des hanches","Positionne la barre sur le haut des trapèzes (pas sur la nuque)","Pieds légèrement ouverts (15°), largeur des épaules","Descente 3s jusqu'à 60-70° — poussée explosive à la remontée","Ne jamais verrouiller les genoux en haut"],
+                  stop:"Douleur genou G > 3/10 — réduire l'amplitude", ep:"Barre sur trapèzes — aucune contrainte épaule"},
+                { n:"Fentes marchées haltères", dose:"3 × 12 rép / jambe", ns:3,
+                  machine:"Haltères (5–8 kg)", look:"Rack d'haltères — prends une paire. Zone musculation libre.",
+                  why:"Reproduit exactement le déplacement de fente padel.",
+                  how:["Haltères 5-8 kg tenus le long du corps","Grand pas — genou avant à 90°","Genou avant ne dépasse pas la pointe du pied"],
+                  stop:"Douleur genou G lors de la fente", ep:"Haltères tenus bas — aucune contrainte épaule"},
+                { n:"Nordic curl (ischio-jambiers)", dose:"3 × 6 rép", ns:3,
+                  machine:"Machine à genoux ou partenaire aux pieds", look:"Machine GHD ou nordic curl si disponible. Sinon demande à quelqu'un de tenir tes chevilles, ou cale tes pieds sous un banc lourd.",
+                  why:"Prévient la déchirure des ischio — une des blessures les plus fréquentes au padel.",
+                  how:["Genoux fixés — corps droit de la tête aux genoux","Descente TRÈS lente 5-6 secondes — résister","Remonter en aidant avec les mains si besoin"],
+                  stop:"", ep:""},
+                { n:"Leg press charge augmentée", dose:"4 × 10 rép", ns:4,
+                  machine:"Leg press", look:"Même machine que S3-S4.",
+                  why:"", how:["Amplitude 30-90°","Charge +20% vs S3-S4 si douleur = 0"],
+                  stop:"", ep:""}]},
+            { title:"Bloc 2 — Première course (si kiné valide)", dur:"12 min", color:"#185fa5",
+              why:"Si ton kiné valide : c'est le moment. La première course depuis ta blessure. Va doucement — sentir le genou, pas battre un record.",
+              exos:[{ n:"Course tapis (8 min progressif)", dose:"5 min marche + 3 min course", ns:1,
+                machine:"Tapis de course", look:"Machine cardio avec tapis roulant. Zone cardio. Démarre à vitesse marche rapide.",
+                why:"Première reprise de course. Le genou reçoit des impacts — progressivement.",
+                how:["5 min marche rapide 5-6 km/h — sentir le genou","Si OK → 8 km/h pour 1 min — observer","Puis 9 km/h 1 min → puis 10 km/h 1 min","Douleur → repasser en marche immédiatement"],
+                stop:"Douleur genou G > 3/10 → repasser en marche", ep:""}]},
+            { title:"Bloc 3 — Épaule + Gainage final", dur:"20 min", color:"#f59e0b", why:"",
+              exos:[
+                { n:"Protocole coiffe complet", dose:"3 × 15 rép rotation ext+int+face pull", ns:3,
+                  machine:"Câble multifonction", look:"Même machine — rotation externe, interne, puis face pull enchaînés.",
+                  why:"", how:["Rotation externe 15 rép","Rotation interne 15 rép","Face pull 15 rép","Pause 60s entre rounds"],
+                  stop:"", ep:""},
+                { n:"Développé militaire progressif", dose:"3 × 10 rép", ns:3,
+                  machine:"Haltères (4–6 kg)", look:"Rack d'haltères.",
+                  why:"Si arc douloureux absent : on monte progressivement au-dessus de 90°.",
+                  how:["Tester à 90° — si OK monter à 100°","Reculer si douleur","Charge très légère — technique parfaite"],
+                  stop:"Toute douleur → retour arc douloureux", ep:"PROGRESSIF — écouter l'épaule"},
+                { n:"Planche 3D + gainage rotatif", dose:"3 rounds", ns:3,
+                  machine:"Tapis + câble multifonction", look:"Tapis pour la planche, câble pour le Pallof press.",
+                  why:"", how:["40s planche frontale","25s latérale chaque côté","12 rép Pallof press chaque côté"],
+                  stop:"", ep:""}]}
+          ]},
+        { lbl:"B", title:"HIIT padel + Simulation match", dur:70,
+          goal:"La séance qui ressemble le plus à un match de padel. HIIT intense, déplacements, gestes. Ton corps va reconnaître les sensations du court.",
+          tags:[{t:"HIIT padel",c:"t-b"},{t:"Simulation",c:"t-g"},{t:"70 min",c:"t-p"}],
+          blocs:[
+            { title:"Échauffement", dur:"10 min", color:"#666", why:"",
+              exos:[{ n:"Vélo + high knees + déplacements", dose:"8 min + activation", ns:1,
+                machine:"Vélo stationnaire", look:"Zone cardio.",
+                why:"", how:["Vélo 8 min","High knees 2 × 20m","Butt kicks 2 × 20m"], stop:"", ep:""}]},
+            { title:"Bloc 1 — Circuit padel complet", dur:"20 min", color:"#185fa5",
+              why:"Ce circuit reproduit l'enchaînement physique d'un point de padel. Réception, déplacement, frappe, récupération.",
+              exos:[{ n:"Circuit × 4 rounds", dose:"4 rounds — repos 90s entre", ns:4,
+                machine:"Step + sol libre + médecine ball", look:"Step (functional training), espace dégagé, médecine ball 3 kg.",
+                why:"Simulation de l'effort padel : court, intense, multi-directionnel.",
+                how:["5 × step-up genou levé chaque jambe","10m déplacement latéral aller-retour","5 × squat sauté atterrissage silencieux","10 × rotation médecine ball smash","Repos 90s — recommencer"],
+                stop:"Douleur genou G lors des sauts → supprimer squat sautés", ep:"Rotation MB : amplitude bras D selon seuil"}]},
+            { title:"Bloc 2 — Force + Proprioception", dur:"20 min", color:"#22c55e", why:"",
+              exos:[
+                { n:"Fentes bulgares", dose:"3 × 10 rép / jambe", ns:3,
+                  machine:"Banc + haltères", look:"Banc plat + haltères 5-8 kg. Zone musculation libre.",
+                  why:"Isole encore mieux la jambe de travail — proche d'un appui de padel.",
+                  how:["Pied arrière posé sur le banc","Descendre — genou avant à 90°","Haltères 5-8 kg si toléré"],
+                  stop:"Douleur genou G en descente", ep:""},
+                { n:"Équilibre monopodal G yeux fermés", dose:"3 × 30 sec", ns:3,
+                  machine:"Coussin proprioceptif (si disponible)", look:"Zone functional training.",
+                  why:"Le test final. Si tu tiens 30s yeux fermés, ton genou est prêt pour les appuis de match.",
+                  how:["Coussin si dispo — sinon sol ferme","Yeux mi-fermés d'abord → puis fermés","Genou légèrement fléchi"],
+                  stop:"Instabilité marquée → yeux mi-fermés seulement", ep:""},
+                { n:"Mollets unilatéraux — test G", dose:"3 × 15 rép D + test G", ns:3,
+                  machine:"Machine mollets debout ou step", look:"Zone musculation guidée.",
+                  why:"", how:["15 rép mollet droit","Tester 5 rép mollet gauche — douleur 0-2/10 acceptable","Arrêter si douleur > 2/10 côté G"],
+                  stop:"Douleur mollet G > 2/10", ep:""}]},
+            { title:"Bloc 3 — Upper body + Finition", dur:"15 min", color:"#185fa5", why:"",
+              exos:[
+                { n:"Rowing + tirage vertical super-set", dose:"4 × 12 rép chaque", ns:4,
+                  machine:"Poulie basse + Poulie haute", look:"Poulie basse pour le rowing, poulie haute (lat pulldown) pour le tirage — souvent sur la même machine.",
+                  why:"Dos complet en super-set — plus de puissance dans tous les coups.",
+                  how:["Rowing horizontal 12 rép","Enchaîner tirage vertical 12 rép","Pause 90s"],
+                  stop:"", ep:""},
+                { n:"Lancer médecine ball mur (gamme complète)", dose:"4 × 15 rép / côté", ns:4,
+                  machine:"Médecine ball (3 kg) + mur", look:"Zone functional training — mur solide et ballon lesté.",
+                  why:"Gamme complète de coups padel. Ton cerveau enregistre tous ces patterns.",
+                  how:["Smash 5 rép — revers 5 rép — volée 5 rép","Bras D : amplitude selon seuil épaule","Pieds stables — gainage actif"],
+                  stop:"Douleur épaule D > 3/10", ep:"Amplitude progressive — écouter l'épaule"},
+                { n:"Gainage final planche 3D", dose:"3 rounds", ns:3,
+                  machine:"Tapis de sol", look:"Zone stretching.",
+                  why:"", how:["Planche frontale 40s","Latérale D 30s","Latérale G 30s"],
+                  stop:"", ep:""}]}
+          ]},
+        { lbl:"C", title:"Force max + Bilan + Retour padel", dur:70,
+          goal:"La séance de clôture. Si tout est vert — tu retournes sur le court. Ce n'est pas une fin, c'est un départ.",
+          tags:[{t:"Force max",c:"t-g"},{t:"Bilan",c:"t-b"},{t:"Retour padel",c:"t-a"},{t:"70 min",c:"t-p"}],
+          blocs:[
+            { title:"Échauffement + bilan mobilité", dur:"12 min", color:"#666", why:"",
+              exos:[{ n:"Vélo + test mobilité genou + épaule", dose:"8 min + bilan", ns:1,
+                machine:"Vélo stationnaire", look:"Zone cardio.",
+                why:"", how:["Vélo 8 min résistance 5/10","Test genou : flexion complète — noter l'angle sans douleur","Test épaule : élévation frontale — noter l'angle sans douleur","Comparer avec semaine 1 — tu vas voir le progrès"], stop:"", ep:""}]},
+            { title:"Bloc 1 — Force maximale", dur:"25 min", color:"#22c55e",
+              why:"Séance de force maximale. Tu es au sommet du programme — les charges les plus lourdes en toute sécurité.",
+              exos:[
+                { n:"Squat libre (charge max semaine)", dose:"5 × 8 rép", ns:5,
+                  machine:"Cage à squat (rack)", look:"Même cage que S5A — règle toujours les taquets de sécurité avant.",
+                  why:"Chaque kilo ajouté ici se traduit directement en puissance de déplacement sur le court.",
+                  how:["Charge +5-10% vs S5A si technique parfaite","Genou G : surveiller à chaque rep","Ne jamais sacrifier la technique pour la charge"],
+                  stop:"Valgus des genoux — douleur", ep:""},
+                { n:"Fentes marchées + nordic curl", dose:"3 × 12 fentes + 3 × 8 nordic", ns:3,
+                  machine:"Haltères + machine nordic", look:"Haltères au rack + machine GHD ou banc pour les nordic curls.",
+                  why:"", how:["Fentes : charge max du programme","Nordic curl : descente ultra-lente 6s","Pause 2 min entre les exercices"],
+                  stop:"", ep:""}]},
+            { title:"Bloc 2 — Upper body + Bilan épaule", dur:"20 min", color:"#185fa5",
+              why:"Bilan épaule. On pousse les amplitudes pour évaluer où en est la guérison.",
+              exos:[
+                { n:"Développé couché + rowing charge max", dose:"4 × 10 rép chaque", ns:4,
+                  machine:"Banc plat + haltères + poulie basse", look:"Banc et haltères pour le développé, poulie basse pour le rowing.",
+                  why:"", how:["Charge max du programme pour les deux","Super-set pectoraux + dos","Technique irréprochable"],
+                  stop:"", ep:"Développé : coudes à 45° toujours"},
+                { n:"Bilan épaule D — amplitudes", dose:"Test progressif", ns:1,
+                  machine:"Haltères légers (2–4 kg)", look:"Rack d'haltères — espace libre.",
+                  why:"Mesurer les progrès réels de l'épaule depuis la semaine 1.",
+                  how:["Tester l'élévation frontale : jusqu'où sans douleur ?","Tester l'élévation latérale : jusqu'où sans douleur ?","Tester développé militaire : jusqu'où sans douleur ?","Noter les angles — comparer avec semaine 1"],
+                  stop:"Ne pas forcer — c'est un bilan", ep:"BILAN — noter les résultats pour le kiné"},
+                { n:"Simulation bandeja (élastique)", dose:"3 × 12 rép bras D", ns:3,
+                  machine:"Câble multifonction ou élastique", look:"Câble multifonction — poulie basse. Ou élastique de résistance fixé bas.",
+                  why:"Premier geste padel complet avec le bras droit. C'est l'objectif final.",
+                  how:["Câble ou élastique fixé en bas","Reproduire le geste de bandeja — bras montant à droite","Amplitude selon le seuil douloureux du jour","Lent et contrôlé — proprioception avant tout"],
+                  stop:"Douleur épaule D > 2/10", ep:"LE moment de vérité — écouter l'épaule"}]},
+            { title:"Bloc 3 — Gainage final + Récupération", dur:"12 min", color:"#666",
+              why:"Le programme se termine. La récupération active est aussi importante que l'entraînement.",
+              exos:[{ n:"Gainage complet + étirements", dose:"2 rounds + 10 min stretch", ns:2,
+                machine:"Tapis de sol", look:"Zone stretching.",
+                why:"Récupération active — prépare le corps pour le retour au padel.",
+                how:["Planche 45s + latérales 30s chaque","Dead bug 10 rép","10 min étirements : quadriceps D, fessiers, ischio, pectoraux, coiffe"],
+                stop:"", ep:""}]}
+          ]}
+      ]}
+  ]
+};
+
+// ─── STATE ───────────────────────────────────────────────
+let ST;
+try { ST = JSON.parse(localStorage.getItem("pf3") || "null"); } catch(e) {}
+if (!ST) ST = { progs:[PROG], cw:0, cs:0, done:{}, series:{}, open:{} };
+if (!ST.progs) ST.progs = [PROG];
+if (!ST.progs.find(p => p.id === "reedu")) ST.progs.unshift(PROG);
+function save() { try { localStorage.setItem("pf3", JSON.stringify(ST)); } catch(e) {} }
+
+// ─── TIMER ───────────────────────────────────────────────
+let timerData = {};
+let timerInterval = null;
+let recupSecs = 60;
+
+function startTimer(k, secs) {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  timerData[k] = { rem: secs, total: secs, running: true };
+  timerInterval = setInterval(() => {
+    if (!timerData[k]) return;
+    timerData[k].rem--;
+    if (timerData[k].rem <= 0) { timerData[k].rem = 0; timerData[k].running = false; clearInterval(timerInterval); timerInterval = null; }
+    refreshTimer(k);
+  }, 1000);
+  refreshTimer(k);
+}
+function stopTimer(k) {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  if (timerData[k]) timerData[k].running = false;
+  refreshTimer(k);
+}
+function resetTimer(k, secs) {
+  if (timerInterval && timerData[k]?.running) { clearInterval(timerInterval); timerInterval = null; }
+  timerData[k] = { rem: secs, total: secs, running: false };
+  refreshTimer(k);
+}
+function refreshTimer(k) {
+  const el = document.getElementById("td-" + k);
+  if (!el) return;
+  const d = timerData[k] || { rem: recupSecs, running: false };
+  const m = Math.floor(d.rem / 60), s = d.rem % 60;
+  el.textContent = m + ":" + String(s).padStart(2, "0");
+  el.className = "timer-disp" + (d.running ? " running" : d.rem === 0 ? " finished" : "");
+  const bs = document.getElementById("ts-" + k);
+  const br = document.getElementById("tr-" + k);
+  if (bs) bs.style.display = d.running ? "none" : "inline-block";
+  if (br) br.style.display = d.running ? "inline-block" : "none";
+}
+
+// ─── NAVIGATION ───────────────────────────────────────────
+function nav(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  if (id === "s-home") renderHome();
+  if (id === "s-program") renderProgram();
+  if (id === "s-programs") renderProgs();
+  if (timerInterval && id !== "s-program") { clearInterval(timerInterval); timerInterval = null; }
+}
+
+function openProg(id) {
+  const p = ST.progs.find(p => p.id === id);
+  if (!p) return;
+  ST.curProg = id; ST.cw = 0; ST.cs = 0; save(); nav("s-program");
+}
+
+// ─── HOME ────────────────────────────────────────────────
+function renderHome() {
+  const target = new Date("2026-05-11"), today = new Date("2026-04-27");
+  document.getElementById("h-days").textContent = Math.max(0, Math.ceil((target - today) / 86400000));
+  const gs = globalStats();
+  document.getElementById("h-pct").textContent = gs.pct + "%";
+  document.getElementById("h-done").textContent = gs.seances;
+  document.getElementById("h-prog-lbl").textContent = gs.done + " / " + gs.total;
+  document.getElementById("h-bar").style.width = gs.pct + "%";
+  const c = document.getElementById("home-progs"); c.innerHTML = "";
+  ST.progs.forEach(p => {
+    const ps = progStats(p);
+    const d = document.createElement("div");
+    d.className = "prog-card";
+    d.innerHTML = `<div class="pc-top" onclick="openProg('${p.id}')">
+      <div class="pc-ico">${p.icon || "💪"}</div>
+      <div class="pc-info"><div class="pc-name">${p.name}</div><div class="pc-sub">${p.desc || ""}</div></div>
+      <div class="pc-arr">›</div>
+    </div>
+    <div class="pc-bar"><div class="pc-fill" style="width:${ps.pct}%"></div></div>
+    <div class="pc-stats"><span>${ps.done}/${ps.total} exercices</span><span>${ps.pct}%</span></div>`;
+    c.appendChild(d);
+  });
+}
+
+function globalStats() {
+  let done = 0, total = 0, seances = 0;
+  ST.progs.forEach(p => { const ps = progStats(p); done += ps.done; total += ps.total; seances += ps.seances; });
+  return { done, total, pct: total ? Math.round(done / total * 100) : 0, seances };
+}
+function progStats(p) {
+  if (!p.weeks) return { done: 0, total: 0, pct: 0, seances: 0 };
+  let done = 0, total = 0, seances = 0;
+  p.weeks.forEach((w, wi) => w.seances.forEach((s, si) => {
+    let sd = 0, st = 0;
+    s.blocs.forEach((b, bi) => b.exos.forEach((_, ei) => {
+      total++; st++;
+      if (ST.done[p.id + "_" + wi + "_" + si + "_" + bi + "_" + ei]) { done++; sd++; }
+    }));
+    if (sd === st && st > 0) seances++;
+  }));
+  return { done, total, pct: total ? Math.round(done / total * 100) : 0, seances };
+}
+
+// ─── PROGRAM ─────────────────────────────────────────────
+function renderProgram() {
+  const p = ST.progs.find(p => p.id === ST.curProg);
+  if (!p || !p.weeks) return;
+  document.getElementById("prog-title").textContent = p.name;
+  renderWpills(p); renderSpills(p); renderSeance(p);
+}
+
+function renderWpills(p) {
+  const c = document.getElementById("wpills"); c.innerHTML = "";
+  p.weeks.forEach((w, wi) => {
+    const allDone = w.seances.every((_, si) => isSeanceDone(p, wi, si));
+    const b = document.createElement("div");
+    b.className = "wpill" + (wi === ST.cw ? " act" : "") + (allDone ? " done" : "");
+    b.textContent = (allDone ? "✓ " : "") + w.lbl;
+    b.onclick = () => { ST.cw = wi; ST.cs = 0; save(); renderWpills(p); renderSpills(p); renderSeance(p); };
+    c.appendChild(b);
+  });
+}
+
+function renderSpills(p) {
+  const c = document.getElementById("spills"); c.innerHTML = "";
+  const w = p.weeks[ST.cw];
+  if (!w) return;
+  w.seances.forEach((s, si) => {
+    const done = isSeanceDone(p, ST.cw, si);
+    const b = document.createElement("div");
+    b.className = "spill" + (si === ST.cs ? " act" : "") + (done ? " done" : "");
+    b.innerHTML = `<div class="spill-lbl">${s.lbl}</div><div class="spill-sub">${done ? "Terminée" : s.dur + " min"}</div>`;
+    b.onclick = () => { ST.cs = si; save(); renderSpills(p); renderSeance(p); };
+    c.appendChild(b);
+  });
+}
+
+function renderSeance(p) {
+  const wi = ST.cw, si = ST.cs;
+  const seance = p.weeks[wi]?.seances[si];
+  if (!seance) return;
+  const sd = seanceStats(p, wi, si);
+  const isDone = isSeanceDone(p, wi, si);
+  let h = "";
+  if (isDone) h += `<div class="congrats"><div class="congrats-title">Séance accomplie !</div><div class="congrats-sub">Le court se rapproche. Continue.</div></div>`;
+  h += `<div class="seance-card"><div class="sc-top"><div class="sc-title">${seance.title}</div><div class="sc-dur">${seance.dur} min</div></div>
+  <div class="sc-goal">${seance.goal}</div>
+  <div class="sc-tags">${(seance.tags || []).map(t => `<span class="tag ${t.c}">${t.t}</span>`).join("")}</div>
+  <div class="sc-prog-row"><span>${sd.done}/${sd.total} exercices</span><span>${Math.round(sd.done / Math.max(1, sd.total) * 100)}%</span></div>
+  <div class="sc-bar"><div class="sc-fill" style="width:${Math.round(sd.done / Math.max(1, sd.total) * 100)}%"></div></div>
+  </div>`;
+
+  seance.blocs.forEach((bloc, bi) => {
+    h += `<div class="bloc-head"><div class="bloc-dot" style="background:${bloc.color}"></div><div class="bloc-title">${bloc.title}</div><div class="bloc-dur">${bloc.dur}</div></div>`;
+    if (bloc.why) h += `<div class="bloc-why">${bloc.why}</div>`;
+    bloc.exos.forEach((exo, ei) => {
+      const key = p.id + "_" + wi + "_" + si + "_" + bi + "_" + ei;
+      const isOpen = ST.open[key], isDoneExo = ST.done[key];
+      const allSeries = checkSeries(key, exo.ns);
+      h += `<div class="exo${allSeries ? " done" : ""}${isOpen ? " open" : ""}" id="e-${key}">`;
+      h += `<div class="exo-top" onclick="toggleOpen('${key}')">`;
+      h += `<div class="exo-chk${isDoneExo ? " on" : ""}" onclick="event.stopPropagation();toggleDone('${key}','${p.id}')">✓</div>`;
+      h += `<div class="exo-info"><div class="exo-name">${exo.n}</div><div class="exo-dose">${exo.dose}</div></div>`;
+      h += `<div class="exo-arr">▼</div></div>`;
+      h += `<div class="exo-expand">`;
+      // MACHINE BOX
+      if (exo.machine) {
+        h += `<div class="machine-box"><div class="machine-label">📍 Machine / Équipement</div><div class="machine-name">${exo.machine}</div><div class="machine-look">${exo.look}</div></div>`;
+      }
+      // SERIES
+      if (exo.ns > 0) {
+        h += `<div class="series-wrap"><div class="series-lbl">Séries</div><div class="series-btns">`;
+        for (let s2 = 0; s2 < exo.ns; s2++) {
+          const sk = key + "_s" + s2, done2 = ST.series[sk];
+          h += `<div class="s-btn${done2 ? " on" : ""}" onclick="toggleSerie('${key}','${p.id}',${s2},${exo.ns})"><div class="s-ico">✓</div><div class="s-num">S${s2 + 1}</div></div>`;
+        }
+        h += `</div></div>`;
+      }
+      // TIMER
+      const tk = "t_" + key;
+      const td = timerData[tk] || { rem: recupSecs, running: false };
+      const m = Math.floor(td.rem / 60), s2 = td.rem % 60;
+      h += `<div class="timer-wrap">
+        <div><div class="timer-disp${td.running ? " running" : td.rem === 0 ? " finished" : ""}" id="td-${tk}">${m}:${String(s2).padStart(2, "0")}</div>
+        <div class="timer-lbl">Récupération</div>
+        <select class="timer-sel" onchange="recupSecs=parseInt(this.value);resetTimer('${tk}',recupSecs)">
+          ${[30,45,60,90,120].map(v => `<option value="${v}"${v === recupSecs ? " selected" : ""}>${v}s</option>`).join("")}
+        </select></div>
+        <div class="t-btns">
+          <button class="t-btn t-start" id="ts-${tk}" style="display:${td.running ? "none" : "inline-block"}" onclick="startTimer('${tk}',${td.total || recupSecs})">START</button>
+          <button class="t-btn t-stop" id="tr-${tk}" style="display:${td.running ? "inline-block" : "none"}" onclick="stopTimer('${tk}')">STOP</button>
+          <button class="t-btn t-reset" onclick="resetTimer('${tk}',recupSecs)">↺</button>
+        </div></div>`;
+      // WHY
+      if (exo.why) h += `<div class="why-box"><span class="why-lbl">Pourquoi</span>${exo.why}</div>`;
+      // HOW
+      if (exo.how && exo.how.length) {
+        h += `<div class="how-list">`;
+        exo.how.forEach((step, i) => { h += `<div class="how-item"><div class="how-n">${i + 1}</div><div class="how-txt">${step}</div></div>`; });
+        h += `</div>`;
+      }
+      if (exo.stop) h += `<div class="stop-note">Stop si : ${exo.stop}</div>`;
+      if (exo.ep) h += `<div class="ep-note">Épaule : ${exo.ep}</div>`;
+      h += `</div></div>`;
+    });
+  });
+
+  h += `<div class="seance-actions">`;
+  if (!isDone) h += `<button class="act-btn act-cta" onclick="validateSeance('${p.id}',${wi},${si})">Tout valider</button>`;
+  else h += `<button class="act-btn act-done">Séance terminée ✓</button>`;
+  h += `<button class="act-btn act-reset" onclick="resetSeance('${p.id}',${wi},${si})">↺</button></div>`;
+
+  document.getElementById("seance-content").innerHTML = h;
+}
+
+function checkSeries(key, ns) {
+  for (let i = 0; i < ns; i++) { if (!ST.series[key + "_s" + i]) return false; }
+  return ns > 0;
+}
+function seanceStats(p, wi, si) {
+  const s = p.weeks[wi]?.seances[si];
+  if (!s) return { done: 0, total: 0 };
+  let done = 0, total = 0;
+  s.blocs.forEach((b, bi) => b.exos.forEach((_, ei) => {
+    total++;
+    if (ST.done[p.id + "_" + wi + "_" + si + "_" + bi + "_" + ei]) done++;
+  }));
+  return { done, total };
+}
+function isSeanceDone(p, wi, si) {
+  const s = seanceStats(p, wi, si); return s.total > 0 && s.done === s.total;
+}
+
+// ─── ACTIONS ─────────────────────────────────────────────
+window.toggleOpen = function(key) { ST.open[key] = !ST.open[key]; save(); const p = ST.progs.find(p => p.id === ST.curProg); renderSeance(p); };
+window.toggleDone = function(key, pid) { ST.done[key] = !ST.done[key]; save(); const p = ST.progs.find(p => p.id === pid); renderSeance(p); renderSpills(p); renderWpills(p); };
+window.toggleSerie = function(key, pid, si2, ns) {
+  ST.series[key + "_s" + si2] = !ST.series[key + "_s" + si2];
+  if (checkSeries(key, ns)) ST.done[key] = true;
+  save(); const p = ST.progs.find(p => p.id === pid); renderSeance(p); renderSpills(p); renderWpills(p);
+};
+window.validateSeance = function(pid, wi, si) {
+  const p = ST.progs.find(p => p.id === pid);
+  p.weeks[wi].seances[si].blocs.forEach((b, bi) => b.exos.forEach((exo, ei) => {
+    const k = pid + "_" + wi + "_" + si + "_" + bi + "_" + ei;
+    ST.done[k] = true;
+    for (let s = 0; s < exo.ns; s++) ST.series[k + "_s" + s] = true;
+  }));
+  save(); renderSeance(p); renderSpills(p); renderWpills(p);
+};
+window.resetSeance = function(pid, wi, si) {
+  const p = ST.progs.find(p => p.id === pid);
+  p.weeks[wi].seances[si].blocs.forEach((b, bi) => b.exos.forEach((exo, ei) => {
+    const k = pid + "_" + wi + "_" + si + "_" + bi + "_" + ei;
+    delete ST.done[k];
+    for (let s = 0; s < exo.ns; s++) delete ST.series[k + "_s" + s];
+  }));
+  save(); renderSeance(p); renderSpills(p); renderWpills(p);
+};
+
+// ─── PROGRAMS LIST ────────────────────────────────────────
+function renderProgs() {
+  const c = document.getElementById("progs-list"); c.innerHTML = "<div style='height:12px'></div>";
+  ST.progs.forEach(p => {
+    const ps = progStats(p);
+    c.innerHTML += `<div class="prog-card" style="margin:0 14px 10px">
+      <div class="pc-top" onclick="openProg('${p.id}')">
+        <div class="pc-ico">${p.icon || "💪"}</div>
+        <div class="pc-info"><div class="pc-name">${p.name}</div><div class="pc-sub">${ps.done}/${ps.total} — ${ps.pct}%</div></div>
+        <div class="pc-arr">›</div>
+      </div>
+      <div class="pc-bar"><div class="pc-fill" style="width:${ps.pct}%"></div></div>
+      ${p.id !== "reedu" ? `<div style="padding:8px 14px"><button onclick="deleteProg('${p.id}')" style="font-size:12px;color:var(--red);background:none;border:none;cursor:pointer;font-family:var(--fb)">Supprimer</button></div>` : ""}
+    </div>`;
+  });
+}
+window.deleteProg = function(id) {
+  showModal("Supprimer ?", `<button class="modal-btn m-primary" onclick="confirmDel('${id}')">Supprimer</button><button class="modal-btn m-cancel" onclick="closeModal()">Annuler</button>`);
+};
+window.confirmDel = function(id) {
+  ST.progs = ST.progs.filter(p => p.id !== id); save(); closeModal(); renderProgs();
+};
+
+// ─── ADD PROGRAM ──────────────────────────────────────────
+document.getElementById("emoji-row").addEventListener("click", e => {
+  const opt = e.target.closest(".em-opt"); if (!opt) return;
+  document.querySelectorAll(".em-opt").forEach(o => o.classList.remove("sel"));
+  opt.classList.add("sel");
+});
+window.createProg = function() {
+  const name = document.getElementById("new-name").value.trim();
+  if (!name) { alert("Donne un nom au programme"); return; }
+  const icon = document.querySelector(".em-opt.sel")?.dataset.e || "💪";
+  const desc = document.getElementById("new-desc").value.trim();
+  const raw = document.getElementById("new-seances").value.trim();
+  const seances = (raw ? raw.split("\n").filter(s => s.trim()) : ["Séance A"]).map(s => ({
+    lbl: s.split("—")[0]?.trim() || s.trim(),
+    title: s.split("—")[1]?.trim() || "",
+    dur: 60, goal: "Définir l'objectif de cette séance", tags: [],
+    blocs: [{ title: "Mes exercices", dur: "60 min", color: "#00d4ff", why: "",
+      exos: [{ n: "Ajouter tes exercices", dose: "x séries × x rép", ns: 3, machine: "", look: "", why: "", how: ["Définir les étapes"], stop: "", ep: "" }] }]
+  }));
+  ST.progs.push({ id: "p_" + Date.now(), name, icon, desc, weeks: [{ lbl: "Sem. 1", title: "Démarrage", seances }] });
+  save();
+  document.getElementById("new-name").value = "";
+  document.getElementById("new-desc").value = "";
+  document.getElementById("new-seances").value = "";
+  showModal("Programme créé !", `<div style="text-align:center;font-size:36px;margin-bottom:12px">${icon}</div><div style="text-align:center;color:var(--text2);font-size:13px;margin-bottom:16px">${name} ajouté à tes programmes.</div><button class="modal-btn m-primary" onclick="closeModal();nav('s-home')">OK</button>`);
+};
+
+// ─── MODAL ───────────────────────────────────────────────
+function showModal(t, b) { document.getElementById("modal-title").textContent = t; document.getElementById("modal-body").innerHTML = b; document.getElementById("modal").classList.add("show"); }
+window.closeModal = function() { document.getElementById("modal").classList.remove("show"); };
+
+// ─── INIT ────────────────────────────────────────────────
+renderHome();
+</script>
+</body>
+</html>
